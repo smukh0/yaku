@@ -1,5 +1,7 @@
 from pathlib import Path
 
+import pytest
+
 from yaku.irrigation import Reading, irrigation_plan, leak_alerts, load_readings
 
 
@@ -30,3 +32,22 @@ def test_no_leak_within_tolerance_and_zero_flow_safe():
 
 def test_sample_csv_loads():
     assert len(load_readings(Path(__file__).parent.parent / "data" / "sample_synthetic.csv")) == 6
+
+
+@pytest.mark.parametrize("delimiter", [",", ";"])
+@pytest.mark.parametrize(("unit", "up", "down"), [("lps", 10, 7.5), ("lpm", 600, 450)])
+def test_sensor_csv_normalizes_flow(tmp_path, delimiter, unit, up, down):
+    source = tmp_path / "synthetic.csv"
+    headers = ["soil_moisture_pct", f"upstream_{unit}", "timestamp", f"downstream_{unit}"]
+    values = ["25.5", str(up), "2026-01-01T12:00:00", str(down)]
+    source.write_text(delimiter.join(headers) + "\n" + delimiter.join(values) + "\n",
+                      encoding="utf-8")
+    assert load_readings(source) == [Reading("2026-01-01T12:00:00", 25.5, 10.0, 7.5)]
+
+
+def test_sensor_csv_requires_matched_units(tmp_path):
+    source = tmp_path / "mixed.csv"
+    source.write_text("timestamp;soil_moisture_pct;upstream_lpm;downstream_lps\n"
+                      "2026-01-01;25;600;7.5\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="matching upstream/downstream"):
+        load_readings(source)
