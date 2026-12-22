@@ -21,6 +21,14 @@ pytest
 ```
 
 CSV columns: `timestamp, soil_moisture_pct, upstream_lps, downstream_lps`.
+Comma and semicolon delimiters are accepted. For an export in litres per minute,
+use `upstream_lpm` and `downstream_lpm` together; Yaku converts both to litres
+per second. Use a decimal point for fractional values. For example (synthetic):
+
+```csv
+timestamp;soil_moisture_pct;upstream_lpm;downstream_lpm
+2026-01-01T12:00:00;25.5;600;450
+```
 The sample file is **synthetic (fake)** and represents no real community.
 
 ## Example output

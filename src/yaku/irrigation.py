@@ -13,13 +13,30 @@ class Reading:
 
 
 def load_readings(path):
-    """Read a CSV with columns: timestamp, soil_moisture_pct, upstream_lps, downstream_lps."""
+    """Load sensor CSV and normalize explicitly labeled flow columns to L/s."""
     with open(path, newline="", encoding="utf-8") as f:
-        return [
-            Reading(r["timestamp"], float(r["soil_moisture_pct"]),
-                    float(r["upstream_lps"]), float(r["downstream_lps"]))
-            for r in csv.DictReader(f)
-        ]
+        for delimiter in (",", ";"):
+            f.seek(0)
+            rows = csv.DictReader(f, delimiter=delimiter)
+            names = set(rows.fieldnames or [])
+            if not names:
+                return []
+            if not {"timestamp", "soil_moisture_pct"} <= names:
+                continue
+            for unit, divisor in (("lps", 1), ("lpm", 60)):
+                upstream = f"upstream_{unit}"
+                downstream = f"downstream_{unit}"
+                if {upstream, downstream} <= names:
+                    return [
+                        Reading(row["timestamp"], float(row["soil_moisture_pct"]),
+                                float(row[upstream]) / divisor,
+                                float(row[downstream]) / divisor)
+                        for row in rows
+                    ]
+    raise ValueError(
+        "Expected timestamp, soil_moisture_pct, and a matching upstream/downstream "
+        "flow pair (both _lps or both _lpm) in a comma- or semicolon-delimited CSV."
+    )
 
 
 def irrigation_plan(readings, threshold=30.0, minutes_per_pct=4.0, max_minutes=120.0):
