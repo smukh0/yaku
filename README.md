@@ -9,6 +9,9 @@
 
 Water-development projects often arrive as heavy drilling, concrete channels and foreign-owned machinery that disrupt sacred landscapes, create maintenance dependence and impose debt. Yaku starts from a different premise: communities already have working systems of water governance, such as canals (*kanalas*), collective labour (*faina*, *ayni*) and intergenerational hydrological knowledge. Technology should adapt to those systems, not the other way around. Yaku is a non-invasive, open-source tool to analyse and protect what a community already has, and its data stays under the community's control. It runs on a laptop and needs no cloud. See [DATA_SOVEREIGNTY.md](DATA_SOVEREIGNTY.md).
 
+
+See the [calibration guide](docs/CALIBRATION.md) for how to choose the moisture threshold and leak tolerance for your land.
+
 This is a small proof of concept. It is **not** a validated hydrological model and should be calibrated with the community that uses it.
 
 ## Quickstart
